@@ -1,4 +1,3 @@
-# Setting up a Component with Services in Moqui
 ## Using XML for the form:
 
 1. Inside the `runtime` directory in the Moqui Framework, create a folder and give it a name, for this walkthrough our component will be called `DonationForm`. Add the following folders and file inside your newly made component folder:
