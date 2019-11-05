@@ -23,17 +23,18 @@
 3. In the XML file you just created, the **screen**, add the following code. Be sure you change `default-item="DonateForm"` to whatever you named your **subscreen**, but leave off the extension. 
 
 ```
-    <?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <screen require-authentication="false" standalone="true"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-2.1.xsd">
     <subscreens default-item="DonateForm" />
     <widgets>
         <subscreens-active/>
     </widgets>
-</screen> 
+</screen>
 ```
 
-    Here, you see how the top-level **screen** is calling and rendering the **subscreen**. Every top-level **screen** needs to have a `default-item` attribute within a `<subscreens/>` tag. In addition to listing a default item, you need to list the **subscreen** you want to be shown inside a `<subscreens-active/>` tag, and that tag must be in side a set of `<widgets>` tags in order to be rendered.
+
+Here, you see how the top-level **screen** is calling and rendering the **subscreen**. Every top-level **screen** needs to have a `default-item` attribute within a `<subscreens/>` tag. In addition to listing a default item, you need to list the **subscreen** you want to be shown inside a `<subscreens-active/>` tag, and that tag must be in side a set of `<widgets>` tags in order to be rendered.
 
 4. Inside your MoquiConf.xml file, add the following code. Make sure you update the `location="component://DonationForm/screen/GND-Donate.xml"` and `name="DonationForm"` to match your files.
 
@@ -50,7 +51,7 @@
 </moqui-conf>
 ```
 
-    The location listed on the `<screen>` tag will be valid if it is the same as the example or if it is `component://webroot/screen/webroot.xml`. The `menu-title` and `menu-index` set what will show on the navigation, and what placement it will have. They are only necessary if the `menu-include` is set to 'true' or 'Y'.
+The location listed on the `<screen>` tag will be valid if it is the same as the example or if it is `component://webroot/screen/webroot.xml`. The `menu-title` and `menu-index` set what will show on the navigation, and what placement it will have. They are only necessary if the `menu-include` is set to 'true' or 'Y'.
 
 5. Inside the file for your **subscreen**, in our case `DonateForm.xml`, add the following code. 
 
@@ -97,16 +98,51 @@
 </screen>
 ```
 
-    There is a lot going on in that file, so lets walk through it. 
+There is a lot going on in that file, so lets walk through it. 
 
-    * Starting off the file you will see the `<?xml version="1.0" encoding="UTF-8"?>`, this is called an encoding declaration in XML. There are some parsers that will not parse your XML if you do not include this tag, so it is always good to have it. It is also important to know that nothing can be before this tag, if there is something ahead of it by mistake the file will not render. 
+* Starting off the file you will see the `<?xml version="1.0" encoding="UTF-8"?>`, this is called an encoding declaration in XML. There are some parsers that will not parse your XML if you do not include this tag, so it is always good to have it. It is also important to know that nothing can be before this tag, if there is something ahead of it by mistake the file will not render. 
 
-    * Inside the `<screen>` tag, the there is a `<transition>` tag that houses a `<service-call>` and a `<default-response>` tag. The `<transition>` tag can refer to transitioning between screens, or calling a service. In this example, we are doing the latter. The `<service-call>` tag is telling it what service to run, we will get into that more as we go along. The `<default-response>` tag says what screen to render after the transition is complete. In the example, it is ".", which means to stay on the current screen.
+* Inside the `<screen>` tag, the there is a `<transition>` tag that houses a `<service-call>` and a `<default-response>` tag. The `<transition>` tag can refer to transitioning between screens, or calling a service. In this example, we are doing the latter. The `<service-call>` tag is telling it what service to run, we will get into that more as we go along. The `<default-response>` tag says what screen to render after the transition is complete. In the example, it is ".", which means to stay on the current screen.
 
-    * The `actions` tags mean TODO.
+* The `actions` tags mean TODO.
 
-    * The `widgets` tags mean TODO. 
+* The `widgets` tags are where you put what you want to render on the screen. In this case, we are using it to render XML, but if you were rendering a HTML file the link to it would need to be here as well.
 
-    * The XML tags for the form are the `form-single`, `field`, `default-field`, and `text-line`.
+* The XML tags for the form are the `form-single`, `field`, `default-field`, and `text-line`.
 
+* The `<log>` tag is how you would log something to show up in the terminal - it can be very useful with debugging and you'll see it used a few different times in this project for that very reason.
 
+6. Now that we have our screens set up with our form, we need to add our service. Inside your `service` folder, create an XML file and add the following code:
+
+    ``` 
+    <services>
+    <service verb="create" noun="Person" authenticate="anonymous-all">
+        <in-parameters>
+            <parameter name="firstName" required="true"/>
+            <parameter name="middleName"/>
+            <parameter name="lastName" required="true"/>
+            <parameter name="emailAddress" required="true">
+                <text-email message="Please enter a valid email"/>
+            </parameter>
+            </in-parameters>
+
+        <out-parameters>
+            <parameter name="partyId"/>
+        </out-parameters>
+
+        <actions>
+            <log message="******************** TEST ********************"/>
+            <log message="********************${context}********************"/>
+            <service-call name="mantle.party.PartyServices.create#Person" in-map="context" out-map="context"/>
+            <service-call name="mantle.party.ContactServices.store#PartyContactInfo" in-map="context" out- 
+   map="context"/>
+        </actions>
+    </service>
+   </services> 
+    ```
+
+As seen in the code above, all `<service>` tags in the file must be wrapped with `<services>` tags. A basic service tag must contain a verb attribute and should contain a noun attribute. The verb attribute is most often "create", "update", "store", "delete", or "find". The noun should be a valid entity name for entity auto-services. In other cases, the noun should describe what is being acted on. Together, the verb and noun create the name of the service that will be called in the screen's transition.
+
+Every parameter being used by the service must be stated in the `<in-parameters>` tags. This is what the form is taking in and ultimately putting into the database. In this example, we are creating a person entity, so the form is taking in a first name, last name, and email. The `name` on the parameter must match both the name on the form field and that name for the value in Moqui.
+
+`<out-parameters>` are what will be created, or sent out, when the service runs. Since we are creating a person, a partyId is going to be automatically generated for that person, so when we use the `<parameter name="partyId"/>` in the `<out-parameters>` we are saying that we want to capture that Id - we might need it for other services we are going to run to link other information to this person.
