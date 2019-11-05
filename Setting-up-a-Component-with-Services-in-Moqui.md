@@ -12,36 +12,50 @@
     * `template`
     * `MoquiConf.xml`
 
-2. Inside the `screen` folder, create an XML file - we named ours `GND-Donate.xml`, but it might be helpful to name it the same as the component itself - and another folder. The XML file and this folder must share the same name. Inside that folder you just created, add another XML file - we named ours `DonateForm.xml`. TODO: add image with example and explanation about screens/subscreens.
+2. Inside the `screen` folder, add the following:
 
-3. In the XML file you just created, add the following code. Be sure you change `default-item="DonateForm"` to whatever you named your file. 
+    * an XML file - the name of this file must match the name of the folder below
+    * a folder - the name of this folder must match the name of the file above 
+    * within the folder you just made, another XML file
 
-    `<?xml version="1.0" encoding="UTF-8"?>`
-`<screen require-authentication="false" standalone="true"`
-    `xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-2.1.xsd">`
-    `<subscreens default-item="DonateForm" />`
-    `<widgets>`
-        `<subscreens-active/>`
-    `</widgets>`
-`</screen> `
+    What we are doing here is setting up the process to mount a screen. What we will actually be able to see is the the last item you created - the XML file within the folder you added to the `screen` folder. That is what is known as the **subscreen**. In order to view a **subscreen**, you need a higher level screen to render it, and thats where the regular **screen** comes in to play. Here, our **screen** is the first item you created, the XML file. It is important to note that one screen can host many **subscreens**, such as header, body, and footer subscreens. TODO: add image showing the set up to make it clear which file/folder goes where.
+
+3. In the XML file you just created, the **screen**, add the following code. Be sure you change `default-item="DonateForm"` to whatever you named your **subscreen**, but leave off the extension. 
+
+```
+    <?xml version="1.0" encoding="UTF-8"?>
+<screen require-authentication="false" standalone="true"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/xml-screen-2.1.xsd">
+    <subscreens default-item="DonateForm" />
+    <widgets>
+        <subscreens-active/>
+    </widgets>
+</screen> 
+```
+
+    Here, you see how the top-level **screen** is calling and rendering the **subscreen**. Every top-level **screen** needs to have a `default-item` attribute within a `<subscreens/>` tag. In addition to listing a default item, you need to list the **subscreen** you want to be shown inside a `<subscreens-active/>` tag, and that tag must be in side a set of `<widgets>` tags in order to be rendered.
 
 4. Inside your MoquiConf.xml file, add the following code. Make sure you update the `location="component://DonationForm/screen/GND-Donate.xml"` and `name="DonationForm"` to match your files.
 
-    `<?xml version="1.0" encoding="UTF-8" ?>`
-`<!-- No copyright or license for configuration file, details here are not considered a creative work. -->`
-`<moqui-conf`
-    `xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/moqui-conf-2.1.xsd">`
-    `<screen-facade>`
-        `<screen location="component://webroot/screen/webroot/apps.xml">`
-            `<subscreens-item name="DonationForm" menu-title="Donate" menu-index="2" location="component://DonationForm/screen/GND-Donate.xml" menu-include="Y"/> `
-        `</screen>`
-    `</screen-facade>`
-`</moqui-conf>`
+```
+    <?xml version="1.0" encoding="UTF-8" ?>
+<!-- No copyright or license for configuration file, details here are not considered a creative work. -->
+<moqui-conf
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/moqui-conf-2.1.xsd">
+    <screen-facade>
+        <screen location="component://webroot/screen/webroot/apps.xml">
+            <subscreens-item name="DonationForm" menu-title="Donate" menu-index="2" location="component://DonationForm/screen/GND-Donate.xml" menu-include="Y"/> 
+        </screen>
+    </screen-facade>
+</moqui-conf>
+```
 
-5. Inside the file for your subscreen, in our case `DonateForm.xml`, add the following code. 
-    TODO: fix weird spacing on code blocks
+    The location listed on the `<screen>` tag will be valid if it is the same as the example or if it is `component://webroot/screen/webroot.xml`. The `menu-title` and `menu-index` set what will show on the navigation, and what placement it will have. They are only necessary if the `menu-include` is set to 'true' or 'Y'.
 
-    `<?xml version="1.0" encoding="UTF-8"?>
+5. Inside the file for your **subscreen**, in our case `DonateForm.xml`, add the following code. 
+
+```
+    <?xml version="1.0" encoding="UTF-8"?>
 
 <screen require-authentication="false"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -80,11 +94,14 @@
             </field>
             </form-single>
     </widgets>
-</screen>`
+</screen>
+```
 
-6. There is a lot going on in that file, so lets walk through it. 
+    There is a lot going on in that file, so lets walk through it. 
 
-    * The first set of tags inside the `screen` tag is the `transition` and associated tags. That the `transition` tags mean and do is TODO. Within in them are the `service-call` and that does TODO. The `Default-response` tag is pretty simple, it means TODO.
+    * Starting off the file you will see the `<?xml version="1.0" encoding="UTF-8"?>`, this is called an encoding declaration in XML. There are some parsers that will not parse your XML if you do not include this tag, so it is always good to have it. It is also important to know that nothing can be before this tag, if there is something ahead of it by mistake the file will not render. 
+
+    * Inside the `<screen>` tag, the there is a `<transition>` tag that houses a `<service-call>` and a `<default-response>` tag. The `<transition>` tag can refer to transitioning between screens, or calling a service. In this example, we are doing the latter. The `<service-call>` tag is telling it what service to run, we will get into that more as we go along. The `<default-response>` tag says what screen to render after the transition is complete. In the example, it is ".", which means to stay on the current screen.
 
     * The `actions` tags mean TODO.
 
