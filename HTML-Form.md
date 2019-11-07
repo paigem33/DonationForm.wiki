@@ -3,6 +3,7 @@
 1. Inside the `runtime` directory in the Moqui Framework, create a folder and give it a name, for this walkthrough our component will be called `DonationForm`. Add the following folders and file inside your newly made component folder:
 
     * `build`
+    * `data`
     * `entity`
     * `screen`
     * `script`
@@ -204,3 +205,22 @@ jar.dependsOn copyDependencies
 ```
 
 It is very important that you have the two `depends-on` tags - it will not work without these.
+
+10. Inside the `data` folder, create a `seeds.xml` file and add the following code. Be sure to update all the `component://...` paths to match your files.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+    <artifactGroups artifactGroupId="DonationForm">
+        <artifacts artifactName="component://DonationForm/screen/GND-Donate/DonateForm*" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="Y" nameIsPattern="Y"/>
+        <artifacts artifactName="component://DonationForm/screen/GND-Donate/DonateForm.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y" nameIsPattern="N"/>
+        <artifacts artifactName="component://DonationForm/service/ExampleServices.xml" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y" nameIsPattern="N"/>
+    </artifactGroups>
+  <moqui.security.ArtifactAuthz 
+    artifactAuthzId="DonationForm_AuthAll"
+    userGroupId="ALL_USERS" 
+    artifactGroupId="DonationForm"
+    authzTypeEnumId="AUTHZT_ALWAYS"
+    authzActionEnumId="AUTHZA_ALL" 
+    />
+</entity-facade-xml>
+```
