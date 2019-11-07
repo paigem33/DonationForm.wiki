@@ -145,3 +145,58 @@ As seen in the code above, all `<service>` tags in the file must be wrapped with
 Every parameter being used by the service must be stated in the `<in-parameters>` tags. This is what the form is taking in and ultimately putting into the database. In this example, we are creating a person entity, so the form is taking in a first name, last name, and email. The `name` on the parameter must match both the name on the form field and that name for the value in Moqui.
 
 `<out-parameters>` are what will be created, or sent out, when the service runs. Since we are creating a person, a partyId is going to be automatically generated for that person, so when we use the `<parameter name="partyId"/>` in the `<out-parameters>` we are saying that we want to capture that Id - we might need it for other services we are going to run to link other information to this person.
+
+7. The next thing to do is add Groovy Services. Groovy is a programming language built on Java, and which is syntax-compatible with Java. This means that all valid Java code is also valid Groovy code. Moqui services may be written in Groovy. This involves creating a service in the service directory of a component, which calls the compiled Groovy code when invoked. Add a `build.gradle` file into the top level of your component directory - alongside your other folders and the `MonquiConf.xml` file, and add the following code: 
+
+```
+apply plugin: 'groovy'
+
+sourceCompatibility = '1.8'
+
+def jarBaseName = 'CompiledComponentName' // Customize compiled file name
+def componentNode = parseComponent(project)
+def moquiDir = file(projectDir.absolutePath + '/../../..')
+def frameworkDir = file(moquiDir.absolutePath + '/framework')
+
+version = componentNode.'@version'
+
+repositories {
+    flatDir name: 'localLib', dirs: frameworkDir.absolutePath + '/lib'
+    jcenter()
+}
+
+tasks.withType(JavaCompile) { options.compilerArgs << "-proc:none" }
+tasks.withType(GroovyCompile) { options.compilerArgs << "-proc:none" }
+
+dependencies {
+    compile project(':framework')
+    testCompile project(':framework').configurations.testCompile.allDependencies
+}
+
+task cleanLib(type: Delete) { delete fileTree(dir: projectDir.absolutePath+'/lib', include: '*') }
+clean.dependsOn cleanLib
+
+jar {
+    destinationDir = file(projectDir.absolutePath + '/lib') // Declaring compiled Groovy goes into lib directory
+    baseName = jarBaseName
+}
+task copyDependencies { doLast {
+    copy { from (configurations.runtime - project(':framework').configurations.runtime - project(':framework').jar.archivePath)
+        into file(projectDir.absolutePath + '/lib') }
+} }
+copyDependencies.dependsOn cleanLib
+jar.dependsOn copyDependencies
+```
+
+8. In addition to the `build.gradle` file, add a `component.xml` file into the top level of your component directory as well. Add the following code. Make sure to update the `name="DonationForm"` to match the name of your file. 
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<component xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://moqui.org/xsd/moqui-conf-2.1.xsd"
+        name="DonationForm" version="1.3.0">
+        <depends-on name="mantle-udm" version="2.0.0"/>
+        <depends-on name="mantle-usl" version="2.0.0"/>
+</component>
+```
+
+It is very important that you have the two `depends-on` tags - it will not work without these.
