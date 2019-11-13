@@ -76,7 +76,8 @@
      <!-- Create credit card -->
      <parameter name="amount" required="true"/>
      <parameter name="cardNumber" required="true"/>
-     <parameter name="expireDate" required="true"/>
+     <parameter name="expireMonth" required="true"/>
+     <parameter name="expireYear" required="true"/>
      <parameter name="cardSecurityCode" required="true"/>
 </in-parameters>
 ```
