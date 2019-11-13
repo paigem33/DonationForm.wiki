@@ -54,6 +54,62 @@
 
 * There are obviously more options under the `state` drop down that have been removed for space.
 * The `pattern` and `title` attributes are client-side validation and are not necessary for the form's functionality. 
-* In this example, we are getting the expiration date by having the user enter the month and year in two separate fields. This is not the only way to do this - you can also use a drop down menu for each field instead of input fields, or you could have the user enter the date in one field. It is important to note that not matter how to handle the expiration date, it needs to be in the ***mm/yyyy*** format, with the slash, in order for Stripe to accept it.  
+* In this example, we are getting the expiration date by having the user enter the month and year in two separate fields. This is not the only way to do this - you can also use a drop down menu for each field instead of input fields, or you could have the user enter the date in one field. It is important to note that no matter how you handle the expiration date, it needs to be in the ***mm/yyyy*** format, with the slash, in order for Stripe to accept it.
 
 5. Now that we have our form, let's go into our services and make sure we have what we need. 
+
+* Make sure you have the following `in-parameters` at the start of your service:
+
+```
+<in-parameters>
+     <!-- Create person -->
+     <parameter name="firstName" required="true"/>
+     <parameter name="middleName"/>
+     <parameter name="lastName" required="true"/>
+     <parameter name="emailAddress" required="true"/>
+     <parameter name="contactNumber" required="true"/>
+     <parameter name="address1" required="true"/>
+     <parameter name="unitNumber"/>
+     <parameter name="postalCode" required="true"/>
+     <parameter name="city" required="true"/>
+     <parameter name="stateProvinceGeoId" required="true"/>
+     <!-- Create credit card -->
+     <parameter name="amount" required="true"/>
+     <parameter name="cardNumber" required="true"/>
+     <parameter name="expireDate" required="true"/>
+     <parameter name="cardSecurityCode" required="true"/>
+</in-parameters>
+```
+
+* Inside your `actions`, make sure you have the following:
+
+```
+<actions>
+    <!-- Change format for date -->
+    <set field="expireDate" from="expireMonth + '/' + expireYear"/>
+    <!-- Create person/contact -->
+    <service-call name="mantle.party.PartyServices.create#Person" in-map="context" out-map="context"/>
+    <service-call name="mantle.party.ContactServices.store#PartyContactInfo" in-map="context" out-map="context"/>
+    <!-- create credit card -->
+    <set field="firstNameOnAccount" from="firstName"/>
+    <set field="lastNameOnAccount" from="lastName"/>
+    <service-call name="mantle.account.PaymentMethodServices.create#CreditCard" in-map="context" out-map="context"/>
+    <!-- create payment -->
+    <!-- This is telling it to set the fromPartId value to the partyId value, instead of taking in a value from the form you are able to do it this way -->
+    <set field="fromPartyId" from="partyId"/>
+    <set field="toPartyId" default-value="UPS"/>
+    <service-call name="mantle.account.PaymentServices.create#Payment" in-map="context" out-map="context"/>
+    <!-- Stripe service -->
+    <set field="paymentGatewayConfigId" value="StripeDemo"/>
+    <log message="-------------------context: ${context}--------------------------"/>
+    <service-call name="Stripe.StripePaymentServices.authorizeAndCapture#Payment" in-map="context" out-map="context"/>
+     <script>
+         println "-------------------create user account-------------------------"
+         println context
+      </script>
+</actions>
+```
+
+* Notice what we are doing with `<set field="expireDate" from="expireMonth + '/' + expireYear"/>` - here we are taking the two inputs from the user and using them to create a value for a new field in the format Stripe needs it to be in. We are doing something similar with `<set field="firstNameOnAccount" from="firstName"/>` - the create credit card service has fields for name that differ from the name fields for create person, so instead of having duplicate fields on the form we are taking one value and using it to set another field. 
+* Again, what we are doing with `<set field="toPartyId" default-value="UPS"/>` is basically the same - the service for create payment needs a `toPartyId` and a `fromPartyId`, and we need to manually set this in this example. `default-value="UPS"` is like `from`, it will use this value unless its otherwise set. 
+* Lastly, `<set field="paymentGatewayConfigId" value="StripeDemo"/>` is necessary for the Stripe component we are using, as `paymentGatewayConfigId` is a required field within the service. 
