@@ -46,8 +46,6 @@
   <input required type="text" id="expireMonth" name="expireMonth" pattern="^(0[1-9]|1[012])$" title="Two digit month">
   <label for="expireYear">Expire Year*</label>
   <input required type="text" id="expireYear" name="expireYear" pattern="^[0-9]{4}$" title="Four digit year">
-  <label for="expireDate">Expiration Date*</label>
-  <input required type="text" id="expireDate" name="expireDate">
   <label for="cardSecurityCode">Security Code*</label>
   <input required type="text" id="cardSecurityCode" name="cardSecurityCode" pattern="^[0-9]{3}$" title="Three digit code">
   <button type="submit">Create account</button>
@@ -56,6 +54,6 @@
 
 * There are obviously more options under the `state` drop down that have been removed for space.
 * The `pattern` and `title` attributes are client-side validation and are not necessary for the form's functionality. 
-* TODO - date?
+* In this example, we are getting the expiration date by having the user enter the month and year in two separate fields. This is not the only way to do this - you can also use a drop down menu for each field instead of input fields, or you could have the user enter the date in one field. It is important to note that not matter how to handle the expiration date, it needs to be in the ***mm/yyyy*** format, with the slash, in order for Stripe to accept it.  
 
 5. Now that we have our form, let's go into our services and make sure we have what we need. 
