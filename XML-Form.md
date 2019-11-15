@@ -15,7 +15,7 @@
 
     * an XML file - the name of this file must match the name of the folder below
     * a folder - the name of this folder must match the name of the file above 
-    * within the folder you just made, another XML file
+    * within the folder you just made, create another XML file
 
     What we are doing here is setting up the process to mount a screen. What we will actually be able to see is the the last item you created - the XML file within the folder you added to the `screen` folder. That is what is known as the **subscreen**. In order to view a **subscreen**, you need a higher level screen to render it, and thats where the regular **screen** comes in to play. Here, our **screen** is the first item you created, the XML file. It is important to note that one screen can host many **subscreens**, such as header, body, and footer subscreens. TODO: add image showing the set up to make it clear which file/folder goes where.
 
