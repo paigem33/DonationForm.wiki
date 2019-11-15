@@ -224,3 +224,13 @@ It is very important that you have the two `depends-on` tags - it will not work 
     />
 </entity-facade-xml>
 ```
+
+Here in the first section, we are basically saying what we want to have happen or allow with these files. For example, we are putting the `artifactTypeEnumId="AT_SERVICE"` attribute on the file we want to run our services. TODO: better way to explain this? 
+
+In the second part of the file we are assigning our permissions for the component. Right now, these are setting all permissions to be wide open for anyone. 
+
+All the names in this file are somewhat arbitrary - just make sure they are uniform on in the file. 
+
+-  
+
+Note: To view the app, go to localhost:8080/vapps/name-of-your-component-folder
