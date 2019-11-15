@@ -199,4 +199,34 @@ jar.dependsOn copyDependencies
 </component>
 ```
 
-It is very important that you have the two `depends-on` tags - it will not work without these.
+It is very important that you have the two `depends-on` tags - it will not work without these since they are what adds the service library and the data models. 
+
+9. In your `data` folder, create a file called `seeds.xml` and add the following code. Make sure to to update all the file paths and places where the name of the component is used.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-facade-xml type="seed">
+    <artifactGroups artifactGroupId="DonationFormApp">
+        <artifacts artifactName="component://DonationForm/screen/GND-Donate/DonateForm*" artifactTypeEnumId="AT_XML_SCREEN_TRANS" inheritAuthz="Y" nameIsPattern="Y"/>
+        <artifacts artifactName="component://DonationForm/screen/GND-Donate/DonateForm.xml" artifactTypeEnumId="AT_XML_SCREEN" inheritAuthz="Y" nameIsPattern="N"/>
+        <artifacts artifactName="component://DonationForm/service/ExampleServices.xml" artifactTypeEnumId="AT_SERVICE" inheritAuthz="Y" nameIsPattern="N"/>
+    </artifactGroups>
+  <moqui.security.ArtifactAuthz 
+    artifactAuthzId="DonationForm_AuthAll"
+    userGroupId="ALL_USERS" 
+    artifactGroupId="DonationFormApp"
+    authzTypeEnumId="AUTHZT_ALWAYS"
+    authzActionEnumId="AUTHZA_ALL" 
+    />
+</entity-facade-xml>
+```
+
+Here in the first section, we are basically saying what we want to have happen or allow with these files. For example, we are putting the `artifactTypeEnumId="AT_SERVICE"` attribute on the file we want to run our services. TODO: better way to explain this? 
+
+In the second part of the file we are assigning our permissions for the component. Right now, these are setting all permissions to be wide open for anyone. 
+
+All the names in this file are somewhat arbitrary - just make sure they are uniform on in the file. 
+
+-  
+
+Note: To view the app, go to localhost:8080/vapps/name-of-your-component-folder
